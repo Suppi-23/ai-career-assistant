@@ -11,7 +11,7 @@ function ResumeBuilder() {
     fullName: '',
     email: '',
     phone: '',
-    linkedin: '',
+    linkedin: '', 
     role: '',
     customRole: '',
     company: '',
