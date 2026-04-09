@@ -1,7 +1,11 @@
 from groq import Groq
+import os
+from dotenv import load_dotenv
 import json
 
-client = Groq(api_key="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")
+load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
+
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 def analyze_resume(resume_text, job_description, role, company):
     prompt = f"""

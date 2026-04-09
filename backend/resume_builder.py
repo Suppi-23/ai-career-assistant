@@ -1,8 +1,10 @@
 from groq import Groq
-import json
+import os
+from dotenv import load_dotenv
 
-API_KEY = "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"
-client = Groq(api_key=API_KEY)
+load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
+
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 def generate_resume(data):
     prompt = f"""
