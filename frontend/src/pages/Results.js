@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Chatbot from '../components/Chatbot';
 
 function Results() {
   const navigate = useNavigate();
@@ -254,6 +255,12 @@ function Results() {
         </div>
 
       </div>
+      {/* AI Chatbot */}
+      <Chatbot
+        analysisData={data}
+        role={role}
+        company={company}
+      />
     </div>
   );
 }

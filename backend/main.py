@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Form, Request
+from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -10,6 +10,7 @@ load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
 from analyzer import analyze_resume
 from resume_builder import generate_resume
+from chatbot import get_chat_response
 
 app = FastAPI()
 
@@ -21,13 +22,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ─── Health Check ───────────────────────────────────────────
+# ─── Health Check ────────────────────────────────────────────
 @app.get("/")
 def root():
     return {"message": "AI Career Assistant Backend is running! 🚀"}
 
 
-# ─── Resume Analysis ────────────────────────────────────────
+# ─── Resume Analysis ─────────────────────────────────────────
 @app.post("/analyze")
 async def analyze(
     resume: UploadFile = File(...),
@@ -63,7 +64,7 @@ async def analyze(
         )
 
 
-# ─── ATS Resume Builder ─────────────────────────────────────
+# ─── ATS Resume Builder ──────────────────────────────────────
 class ResumeData(BaseModel):
     fullName: str
     email: str
@@ -87,6 +88,31 @@ async def build_resume(data: ResumeData):
         return result
     except Exception as e:
         print(f"❌ Error: {str(e)}")
+        return JSONResponse(
+            status_code=500,
+            content={"error": str(e)}
+        )
+
+
+# ─── AI Chatbot ──────────────────────────────────────────────
+class ChatMessage(BaseModel):
+    message: str
+    analysis_data: dict
+    role: str = ""
+    company: str = ""
+
+@app.post("/chat")
+async def chat(data: ChatMessage):
+    try:
+        result = get_chat_response(
+            message=data.message,
+            analysis_data=data.analysis_data,
+            role=data.role,
+            company=data.company
+        )
+        return result
+    except Exception as e:
+        print(f"❌ Chat Error: {str(e)}")
         return JSONResponse(
             status_code=500,
             content={"error": str(e)}
