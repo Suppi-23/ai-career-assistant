@@ -1,11 +1,14 @@
 from groq import Groq
 import os
-from dotenv import load_dotenv
 import json
+from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
+  
+API_KEY = os.getenv("GROQ_API_KEY")
+print(f"✅ Analyzer using key: {API_KEY[:10]}...")
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+client = Groq(api_key=API_KEY)
 
 def analyze_resume(resume_text, job_description, role, company):
     prompt = f"""
@@ -17,11 +20,11 @@ JOB DESCRIPTION: {job_description}
 TARGET ROLE: {role}
 TARGET COMPANY: {company}
 
-Return this exact JSON structure:
+Return this exact JSON:
 {{
   "confidence_score": 75,
   "ats_score": 70,
-  "matched_skills": ["skill1", "skill2"],
+  "matched_skills": ["skill1", "skill2"],     
   "missing_skills": ["skill3", "skill4"],
   "mistakes": ["mistake1", "mistake2"],
   "interview_questions": ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10"],

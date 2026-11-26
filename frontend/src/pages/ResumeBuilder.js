@@ -50,7 +50,7 @@ function ResumeBuilder() {
         company: formData.company === 'others' ? formData.customCompany : formData.company,
       };
 
-      const response = await fetch('http://localhost:8000/build-resume', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/build-resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -269,15 +269,15 @@ function ResumeBuilder() {
             {/* Experience */}
             <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
               <h3 className="text-cyan-400 font-bold text-lg mb-4">
-                💼 Work Experience / Internships
+                  Work Experience / Internships
               </h3>
               <textarea
                 name="experience"
                 value={formData.experience}
                 onChange={handleChange}
                 placeholder="Intern at XYZ Company (June 2024 - Aug 2024)
-- Built responsive UI components using React
-- Improved page load time by 30%"
+                - Built responsive UI components using React
+              - Improved page load time by 30%"
                 rows={5}
                 className="w-full bg-gray-800 border border-gray-700 rounded-xl
                   px-4 py-3 text-white placeholder-gray-600
@@ -302,7 +302,7 @@ function ResumeBuilder() {
 
             {/* Skills */}
             <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-              <h3 className="text-cyan-400 font-bold text-lg mb-4">🛠️ Skills</h3>
+              <h3 className="text-cyan-400 font-bold text-lg mb-4"> Skills</h3>
               <textarea
                 name="skills"
                 value={formData.skills}
@@ -318,7 +318,7 @@ function ResumeBuilder() {
             {/* Certifications */}
             <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
               <h3 className="text-cyan-400 font-bold text-lg mb-4">
-                🏆 Certifications <span className="text-gray-500 text-sm">(optional)</span>
+                 Certifications <span className="text-gray-500 text-sm">(optional)</span>
               </h3>
               <textarea
                 name="certifications"
@@ -379,13 +379,13 @@ function ResumeBuilder() {
                 onClick={() => setGeneratedResume(null)}
                 className="flex-1 py-4 bg-gray-800 hover:bg-gray-700
                   text-white font-bold rounded-xl transition-all">
-                ✏️ Edit & Regenerate
+                 Edit & Regenerate
               </button>
               <button
                 onClick={() => navigate('/upload')}
                 className="flex-1 py-4 bg-cyan-500 hover:bg-cyan-400
                   text-black font-bold rounded-xl transition-all">
-                📊 Analyze This Resume
+                Analyze This Resume
               </button>
             </div>
           </div>

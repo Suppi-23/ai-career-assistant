@@ -117,3 +117,87 @@ async def chat(data: ChatMessage):
             status_code=500,
             content={"error": str(e)}
         )
+    
+    # ─── Analyze + Generate Quiz ────────────────────────────────
+@app.post("/analyze-and-quiz")
+async def analyze_and_quiz(
+    resume: UploadFile = File(...),
+    job_description: str = Form(...),
+    role: str = Form(...),
+    company: str = Form("")
+):
+    try:
+        pdf_bytes = await resume.read()
+        pdf_doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+
+        resume_text = ""
+        for page in pdf_doc:
+            resume_text += page.get_text()
+
+        print(f"✅ Resume extracted: {len(resume_text)} characters")
+
+        # Run analysis and quiz generation in parallel concept
+        from quiz import generate_quiz_questions
+        
+        analysis = analyze_resume(
+            resume_text=resume_text,
+            job_description=job_description,
+            role=role,
+            company=company
+        )
+
+        quiz_data = generate_quiz_questions(
+            resume_text=resume_text,
+            role=role
+        )
+
+        return {
+            "analysis": analysis,
+            "questions": quiz_data["questions"]
+        }
+
+    except Exception as e:
+        print(f"❌ Error: {str(e)}")
+        return JSONResponse(status_code=500, content={"error": str(e)})
+
+
+# ─── Evaluate Quiz ───────────────────────────────────────────
+class QuizEvalData(BaseModel):
+    answers: list
+    analysis: dict
+
+@app.post("/evaluate-quiz")
+async def evaluate_quiz_endpoint(data: QuizEvalData):
+    try:
+        from quiz import evaluate_quiz
+        result = evaluate_quiz(
+            answers=data.answers,
+            analysis=data.analysis
+        )
+        return result
+    except Exception as e:
+        print(f"❌ Error: {str(e)}")
+        return JSONResponse(status_code=500, content={"error": str(e)})
+
+
+# ─── Cold Email Generator ───────────────────────────────────
+class ColdEmailData(BaseModel):
+    yourName: str
+    yourRole: str
+    yourSkills: str = ""
+    yourCollege: str = ""
+    yourProject: str = ""
+    hrName: str = ""
+    companyName: str
+    companyDomain: str = ""
+    tone: str = "formal"
+
+@app.post("/generate-cold-email")
+async def generate_cold_email(data: ColdEmailData):
+    try:
+        from cold_email import generate_emails
+        result = generate_emails(data.dict())
+        return result
+    except Exception as e:
+        print(f"❌ Error: {str(e)}")
+        return JSONResponse(status_code=500, content={"error": str(e)})

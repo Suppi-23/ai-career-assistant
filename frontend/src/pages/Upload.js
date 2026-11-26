@@ -44,28 +44,30 @@ function Upload() {
     setError('');
 
     try {
+      const finalRole = role === 'others' ? customRole : role;
+      const finalCompany = company === 'others' ? customCompany : company;
+
       const formData = new FormData();
       formData.append('resume', resume);
       formData.append('job_description', jobDescription);
-      formData.append('role', role === 'others' ? customRole : role);
-      formData.append('company', company === 'others' ? customCompany : company);
+      formData.append('role', finalRole);
+      formData.append('company', finalCompany);
 
-      const response = await fetch('http://localhost:8000/analyze', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/analyze-and-quiz`, {
         method: 'POST',
         body: formData,
       });
 
-      if (!response.ok) {
-        throw new Error('Backend error — please try again');
-      }
+      if (!response.ok) throw new Error('Backend error — please try again');
 
       const data = await response.json();
 
-      localStorage.setItem('analysisResult', JSON.stringify(data));
-      localStorage.setItem('targetRole', role === 'others' ? customRole : role);
-      localStorage.setItem('targetCompany', company === 'others' ? customCompany : company);
+      localStorage.setItem('pendingAnalysis', JSON.stringify(data.analysis));
+      localStorage.setItem('quizQuestions', JSON.stringify(data.questions));
+      localStorage.setItem('pendingRole', finalRole);
+      localStorage.setItem('pendingCompany', finalCompany);
 
-      navigate('/results');
+      navigate('/quiz');
 
     } catch (err) {
       setError('❌ Something went wrong: ' + err.message);
@@ -77,14 +79,13 @@ function Upload() {
   return (
     <div className="min-h-screen bg-gray-950 text-white">
 
-      {/* Navbar */}
       <nav className="flex items-center justify-between px-10 py-5 border-b border-gray-800">
         <h1
           onClick={() => navigate('/')}
           className="text-2xl font-bold text-cyan-400 cursor-pointer">
           AI Career Assistant
         </h1>
-        <span className="text-sm text-gray-400">Step 1 of 2 — Upload</span>
+        <span className="text-sm text-gray-400">Step 1 of 3 — Upload</span>
       </nav>
 
       <div className="max-w-3xl mx-auto mt-16 px-4">
@@ -141,7 +142,7 @@ function Upload() {
         {/* Role Selector */}
         <div className="mt-8">
           <label className="text-gray-300 font-semibold block mb-2">
-            🎯 Target Role
+           Target Role
           </label>
           <select
             value={role}
@@ -176,7 +177,7 @@ function Upload() {
         {/* Company Selector */}
         <div className="mt-6">
           <label className="text-gray-300 font-semibold block mb-2">
-            🏢 Target Company <span className="text-gray-500">(optional)</span>
+            Target Company <span className="text-gray-500">(optional)</span>
           </label>
           <select
             value={company}
@@ -209,13 +210,13 @@ function Upload() {
                 px-4 py-3 text-white placeholder-gray-500
                 focus:outline-none focus:border-cyan-400"
             />
-          )}
+          )} 
         </div>
 
         {/* Job Description */}
         <div className="mt-6">
           <label className="text-gray-300 font-semibold block mb-2">
-            📋 Job Description
+             Job Description
           </label>
           <textarea
             value={jobDescription}
@@ -227,13 +228,11 @@ function Upload() {
               focus:outline-none focus:border-cyan-500 resize-none"
           />
         </div>
-
-        {/* Error Message */}
+   
         {error && (
           <p className="mt-4 text-red-400 font-semibold text-center">{error}</p>
         )}
 
-        {/* Submit Button */}
         <button
           onClick={handleSubmit}
           disabled={loading}
