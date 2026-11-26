@@ -16,16 +16,20 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3002",
-    "http://localhost:3003",
-    "https://ai-career-assistant.vercel.app",
-    "*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:3002",
+        "http://localhost:3003",
+        "https://ai-career-assistant.vercel.app",
+        "https://ai-career-assistant-self.vercel.app",
+        "https://ai-career-assistant-cfndfkx17-dedicate2.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 # ─── Health Check ────────────────────────────────────────────
 @app.get("/")
